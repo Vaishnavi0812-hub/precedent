@@ -4,7 +4,7 @@
  */
 import ResolverModule from '@forge/resolver';
 import { checkPullRequest } from './pr.js';
-import { getConfig, saveConfig, syncLessons, loadLessons } from './confluence.js';
+import { getConfig, saveConfig, syncLessons, loadLessons, getSyncStatus } from './confluence.js';
 
 const Resolver = ResolverModule.default ?? ResolverModule;
 const resolver = new Resolver();
@@ -26,8 +26,8 @@ resolver.define('getPrecedents', async ({ context }) => {
 /* ---------------- Workspace settings ---------------- */
 
 resolver.define('getSettings', async () => {
-  const [config, { meta }] = await Promise.all([getConfig(), loadLessons()]);
-  return { config, meta };
+  const [config, { meta }, status] = await Promise.all([getConfig(), loadLessons(), getSyncStatus()]);
+  return { config, meta, status };
 });
 
 resolver.define('saveSettings', async ({ payload }) => {

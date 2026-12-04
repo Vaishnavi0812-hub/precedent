@@ -50,8 +50,30 @@ async function get(path) {
   return JSON.parse(text);
 }
 
-/** Fetch every labelled postmortem/decision page and turn it into a lesson. */
+const STATUS_KEY = 'sync:status';
+
+/**
+ * Sync and remember how it went, so the settings page can say when the token
+ * has expired. A failed sync keeps the lessons already learned: PR checks keep
+ * working on the last good copy.
+ */
 export async function syncLessons() {
+  try {
+    const summary = await fetchAndStoreLessons();
+    await kvs.set(STATUS_KEY, { ok: true, at: new Date().toISOString() });
+    return summary;
+  } catch (e) {
+    await kvs.set(STATUS_KEY, { ok: false, at: new Date().toISOString(), error: e.message.slice(0, 300) });
+    throw e;
+  }
+}
+
+export async function getSyncStatus() {
+  return (await kvs.get(STATUS_KEY)) || null;
+}
+
+/** Fetch every postmortem/decision page and turn it into a lesson. */
+async function fetchAndStoreLessons() {
   const started = Date.now();
   const { labels } = await getConfig();
   const { base } = await authHeader();
@@ -93,6 +115,8 @@ export async function syncLessons() {
     }));
     lessons.push(...batch.filter(Boolean));
   }
+  // Every page failed to load (e.g. credentials revoked mid-sync): never replace good lessons with nothing.
+  if (ids.length && !lessons.length) throw new Error(`Found ${ids.length} pages but could not read any of them (check the email and API token).`);
   // Lessons are small; store them in chunks to stay under KVS value limits.
   const chunks = [];
   for (let i = 0; i < lessons.length; i += 40) chunks.push(lessons.slice(i, i + 40));

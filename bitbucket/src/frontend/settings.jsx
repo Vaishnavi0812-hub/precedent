@@ -28,7 +28,7 @@ function App() {
     try {
       const res = await invoke('saveSettings', form);
       setResult(res);
-      if (res.ok) setState((s) => ({ ...s, config: res.config, meta: { total: res.summary.total, at: new Date().toISOString() } }));
+      if (res.ok) setState((s) => ({ ...s, config: res.config, status: { ok: true }, meta: { total: res.summary.total, at: new Date().toISOString() } }));
     } catch (e) {
       setResult({ ok: false, error: e.message });
     } finally {
@@ -59,10 +59,12 @@ function App() {
         <Stack space="space.200">
           <Inline space="space.100" alignBlock="center">
             <Heading size="medium">Connect your Confluence</Heading>
-            {connected ? <Lozenge appearance="success">Connected</Lozenge> : <Lozenge appearance="moved">Not connected</Lozenge>}
+            {!connected ? <Lozenge appearance="moved">Not connected</Lozenge>
+              : state.status && !state.status.ok ? <Lozenge appearance="removed">Sync failing</Lozenge>
+                : <Lozenge appearance="success">Connected</Lozenge>}
           </Inline>
           <Text>
-            Use the same Confluence site as the Precedent app for Jira. Create an API token for an account that can read your postmortems; it is stored as an encrypted Forge secret and never shown again.
+            Use the same Confluence site as the Precedent app for Jira. Create an API token for an account that can read your postmortems; it is stored as an encrypted Forge secret and never shown again. Atlassian API tokens expire: choose the longest expiry you're allowed (up to a year), and come back here to replace it.
           </Text>
           <Link href="https://id.atlassian.com/manage-profile/security/api-tokens" openNewTab>Create an API token</Link>
           <Stack space="space.100">
@@ -83,6 +85,11 @@ function App() {
             </SectionMessage>
           ) : null}
           {result && !result.ok ? <SectionMessage appearance="error" title="Could not connect"><Text>{result.error}</Text></SectionMessage> : null}
+          {!result && connected && state.status && !state.status.ok ? (
+            <SectionMessage appearance="warning" title="The last sync failed">
+              <Text>{`${state.status.error} If your API token expired, paste a new one above and click Save and sync. Until then, pull requests are still checked against the ${state.meta?.total || 0} lessons learned on ${state.meta ? new Date(state.meta.at).toLocaleDateString() : 'the last good sync'}.`}</Text>
+            </SectionMessage>
+          ) : null}
           {state.meta ? <Text size="small" color="color.text.subtle">{`${state.meta.total} lessons · last synced ${new Date(state.meta.at).toLocaleString()}`}</Text> : null}
         </Stack>
       </Box>

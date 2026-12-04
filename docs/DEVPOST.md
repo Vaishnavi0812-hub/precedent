@@ -9,6 +9,27 @@
 
 Your team already paid for this lesson once. Precedent warns you, in Jira, Rovo and the pull request, before you pay for it twice.
 
+## Testing instructions (paste into Devpost's "testing instructions" / judges field)
+
+**App IDs**
+- Main app (Jira + Confluence): `b3f2aded-a5b9-4610-a6f1-0af3336dbb5e`
+- Bitbucket companion app: `d78bc630-f99d-4da6-9853-b38e62bd0746`
+
+**Five minutes, on an empty site:**
+1. Install with the link in the README, on both Jira and Confluence.
+2. In Jira, open **Apps → Precedent** and click **Load demo history**. It takes about 2 minutes and creates the projects, the Confluence space, 14 incidents with postmortems, 4 decisions and 6 upcoming work items.
+3. Open the work item named in the green "Demo history is ready" message:
+   - Precedent has already commented on it.
+   - Open the **Precedent** panel (the Apps button under the title) and click **Add** on a guardrail. It becomes a sub-task.
+4. Back on **Apps → Precedent**, look at the **Impact** dashboard and the **Risk radar**.
+5. In Confluence, open any postmortem in *Lumen Market Engineering* and click the **Precedent** byline.
+6. *With Rovo:* open Rovo chat, choose the **Precedent** agent and ask *"What in our upcoming work could repeat an incident?"*, then *"Add the first guardrail to that issue."*
+
+**Good to know**
+- No configuration or API keys are needed for the main app.
+- It's eligible for *Runs on Atlassian*: no egress, data stays on your site.
+- If your site has no Jira Service Management, incidents are stored in a regular Jira project. Everything else works the same.
+
 ## Inspiration
 
 Every engineering org has a folder of excellent postmortems that nobody reads. Then, months later:
@@ -37,7 +58,7 @@ Precedent reads your incident history (JSM incidents, Confluence postmortems, RC
   - "What happened in INC-105?"
   - "Add the guardrail to LUMEN-2."
 
-  Seven actions, answers grounded in the incident history, every claim linked to its source.
+  Seven actions. The agent doesn't just answer: it **checks issues, scans the backlog and creates guardrail sub-tasks** on request. Answers are grounded in the incident history, with every claim linked to its source.
 - **MCP server:** the same seven tools for coding agents in the IDE, so the warning reaches the editor too.
 - **Teamwork Graph: "Who has been here before?"** Traces a postmortem to the people who wrote and edited it, their teams and linked decisions, so you know who to ask.
 - **The loop closes itself:**
